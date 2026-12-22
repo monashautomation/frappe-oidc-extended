@@ -1,3 +1,5 @@
+import re
+
 from setuptools import setup, find_packages
 
 with open("requirements.txt") as f:
@@ -6,8 +8,10 @@ with open("requirements.txt") as f:
 		if line.strip() and not line.strip().startswith("#")
 	]
 
-# get version from __version__ variable in oidc_extended/__init__.py
-from oidc_extended import __version__ as version
+# Read __version__ from the file instead of importing the package: isolated builds (pip, uv) don't
+# have this folder on the import path, so the import failed and broke the CRM image build.
+with open("oidc_extended/__init__.py") as f:
+	version = re.search(r"__version__\s*=\s*['\"]([^'\"]+)['\"]", f.read()).group(1)
 
 setup(
 	name="oidc_extended",
